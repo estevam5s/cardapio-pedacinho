@@ -1,0 +1,9 @@
+._*
+.DS_Store
+.env*
+ADMIN-CREDENCIAIS.md
+.next
+node_modules
+key-github.md
+vercel-conta.md
+conta-neon.png

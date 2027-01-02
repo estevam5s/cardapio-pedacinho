@@ -1,0 +1,637 @@
+@import "tailwindcss";
+
+/*
+ * Site público: réplica do cardápio feito no Canva.
+ * O Canva desenha numa "tela" que escala com a largura da janela.
+ * --u vale 1px do design original medido a 1470px de largura;
+ * todas as medidas abaixo são calc(N * var(--u)).
+ */
+:root {
+  --azul: #282571;
+  --amarelo: #faf016;
+  --branco: #ffffff;
+  --u: calc(100vw / 1470);
+  /* Water Brush é mais estreita que a Playlist Script do Canva; isto iguala a largura dos títulos */
+  --esc-script: 1.18;
+}
+
+/*
+ * No celular a tela do Canva ficaria ilegível; aumentamos a escala.
+ * O teto evita letras enormes em celulares grandes deitados e tablets pequenos.
+ */
+@media (max-width: 700px) {
+  :root {
+    --u: min(calc(100vw / 760), 0.6px);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 49px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--azul);
+  -webkit-font-smoothing: antialiased;
+}
+
+.cv {
+  color: var(--branco);
+  font-family: var(--font-corpo), "Century Gothic", system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+/* Títulos amarelos em script com a sombra escura do original */
+.cv-script {
+  font-family: var(--font-script), cursive;
+  font-weight: 400;
+  color: var(--amarelo);
+  line-height: 1.25;
+  margin: 0;
+  text-shadow: calc(3 * var(--u)) calc(4 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.55);
+}
+
+/* ---------- Topo (fixo, medidas em px como no Canva) ---------- */
+.cv-topo {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 49px;
+  padding: 0 14px;
+  background: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.cv-topo-marca {
+  color: #3f4652;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cv-topo-nav {
+  display: flex;
+  gap: 28px;
+  font-size: 14px;
+}
+
+/* Botão e gaveta do celular (escondidos no computador) */
+.cv-topo-botao {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 4px 0 10px;
+  border: 0;
+  background: none;
+  color: #8a8f99;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.cv-topo-botao[aria-expanded="true"] {
+  color: #0f1015;
+}
+
+.cv-topo-gaveta {
+  display: none;
+}
+
+.cv-topo-nav a {
+  color: #8a8f99;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cv-topo-nav a.ativo,
+.cv-topo-nav a:hover {
+  color: #0f1015;
+  font-weight: 600;
+}
+
+/* ---------- Capas ---------- */
+.cv-capa {
+  position: relative;
+  height: calc(736 * var(--u));
+  overflow: hidden;
+  background: #fff;
+  isolation: isolate;
+}
+
+.cv-capa-fundo {
+  object-fit: cover;
+  opacity: 0.5;
+  z-index: -1;
+}
+
+.cv-capa-logo {
+  position: absolute;
+  left: calc(440 * var(--u));
+  top: calc(52 * var(--u));
+  width: calc(644 * var(--u));
+  height: auto;
+}
+
+.cv-capa-titulo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(10 * var(--u));
+  text-align: center;
+  font-size: calc(126 * var(--u) * var(--esc-script));
+  line-height: 1.45;
+}
+
+/* Enquadramento das fotos medido no DOM do Canva (imagem posicionada x caixa visível) */
+.cv-capa-fundo {
+  object-position: 100% 47%;
+}
+
+.cv-capa-historia .cv-capa-fundo {
+  object-position: 50% 50%;
+}
+
+.cv-capa-contatos .cv-capa-fundo {
+  object-position: 50% 24%;
+}
+
+.cv-capa-contatos {
+  height: calc(741 * var(--u));
+}
+
+/* ---------- Fundo azul e abertura ---------- */
+.cv-azul {
+  background: var(--azul);
+}
+
+.cv-intro {
+  width: calc(1174 * var(--u));
+  margin: 0 auto;
+  padding-top: calc(40 * var(--u));
+  text-align: center;
+}
+
+.cv-intro-titulo {
+  font-size: calc(81 * var(--u) * var(--esc-script));
+  line-height: 1.35;
+}
+
+.cv-intro-texto {
+  margin: calc(28 * var(--u)) 0 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: calc(36 * var(--u));
+  line-height: 1.17;
+  letter-spacing: 0.03em;
+}
+
+.cv-linha-branca {
+  margin: calc(32 * var(--u)) 0 0;
+  border: 0;
+  border-top: max(1px, calc(2.5 * var(--u))) solid #fff;
+}
+
+/* ---------- Seções do cardápio ---------- */
+.cv-secao {
+  --fs: calc(45 * var(--u));
+  --linha: calc(75 * var(--u));
+  width: calc(1177 * var(--u));
+  margin: 0 auto;
+  padding: calc(36 * var(--u)) 0 calc(20 * var(--u));
+}
+
+.cv-compacta {
+  --fs: calc(46 * var(--u));
+  --linha: calc(74.3 * var(--u));
+  padding-top: calc(90 * var(--u));
+}
+
+.cv-titulo {
+  font-size: calc(88 * var(--u) * var(--esc-script));
+  line-height: calc(110 * var(--u));
+  text-align: center;
+  margin-bottom: calc(36 * var(--u));
+}
+
+.cv-subtitulo {
+  color: var(--branco);
+  font-size: calc(50 * var(--u) * var(--esc-script));
+  line-height: calc(60 * var(--u));
+  margin: calc(-30 * var(--u)) 0 calc(88 * var(--u));
+}
+
+.cv-titulo-grupo {
+  font-size: calc(50 * var(--u) * var(--esc-script));
+  line-height: calc(64 * var(--u));
+  margin-top: calc(10 * var(--u));
+}
+
+.cv-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cv-item {
+  font-size: var(--fs);
+  letter-spacing: 0.05em;
+}
+
+.cv-linha {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+  min-height: var(--linha);
+  line-height: 1.2;
+}
+
+.cv-item-desc .cv-linha {
+  min-height: calc(52 * var(--u));
+  align-items: flex-end;
+}
+
+.cv-item-desc {
+  margin-bottom: calc(26 * var(--u));
+}
+
+.cv-nome {
+  flex: 1;
+  min-width: 0;
+}
+
+.cv-preco {
+  flex-shrink: 0;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.cv-obs {
+  white-space: nowrap;
+  font-size: 0.55em;
+  letter-spacing: 0.03em;
+  vertical-align: super;
+}
+
+.cv-desc {
+  margin: 0;
+  max-width: calc(960 * var(--u));
+  font-size: calc(32 * var(--u));
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}
+
+.cv-salada {
+  font-size: calc(24 * var(--u));
+  opacity: 0.8;
+}
+
+.cv-compacta .cv-desc {
+  max-width: calc(620 * var(--u));
+  font-size: calc(35 * var(--u));
+  line-height: calc(52 * var(--u));
+}
+
+.cv-nota {
+  margin: 0;
+  font-size: var(--fs);
+  line-height: var(--linha);
+  letter-spacing: 0.06em;
+}
+
+.cv-foto {
+  flex-shrink: 0;
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+  border-radius: calc(6 * var(--u));
+  object-fit: cover;
+  border: max(1px, calc(2 * var(--u))) solid var(--amarelo);
+}
+
+.cv-selo {
+  display: inline-block;
+  margin-left: 0.6em;
+  padding: 0.12em 0.5em;
+  border-radius: 4px;
+  background: var(--amarelo);
+  color: var(--azul);
+  font-size: 0.5em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.cv-selo-esgotado {
+  background: transparent;
+  color: var(--branco);
+  border: 1px solid rgb(255 255 255 / 0.6);
+}
+
+.cv-esgotado .cv-nome,
+.cv-esgotado .cv-preco {
+  opacity: 0.55;
+}
+
+.cv-esgotado .cv-preco {
+  text-decoration: line-through;
+}
+
+/* ---------- Faixa amarela com fotos ---------- */
+.cv-faixa {
+  display: grid;
+  grid-template-columns: repeat(4, calc(306 * var(--u)));
+  justify-content: space-between;
+  align-items: center;
+  height: calc(385 * var(--u));
+  padding: 0 calc(52 * var(--u)) 0 calc(68 * var(--u));
+  background: var(--amarelo);
+}
+
+.cv-faixa-foto {
+  position: relative;
+  margin: 0;
+  height: calc(310 * var(--u));
+}
+
+.cv-faixa-img {
+  object-fit: cover;
+}
+
+/* ---------- Avisos ---------- */
+.cv-avisos {
+  width: calc(1161 * var(--u));
+  margin: 0 auto;
+  padding: calc(60 * var(--u)) 0 calc(58 * var(--u));
+  text-align: center;
+}
+
+.cv-avisos .cv-titulo {
+  margin-bottom: calc(30 * var(--u));
+}
+
+.cv-reservar {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+
+.cv-avisos ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: calc(44 * var(--u));
+  line-height: calc(74.5 * var(--u));
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Nossa História ---------- */
+.cv-historia {
+  padding: calc(20 * var(--u)) calc(147 * var(--u)) calc(4 * var(--u));
+}
+
+.cv-historia p {
+  margin: 0 0 calc(75 * var(--u));
+  font-size: calc(44 * var(--u));
+  line-height: calc(75 * var(--u));
+  letter-spacing: 0.06em;
+  text-align: justify;
+}
+
+.cv-historia p:last-child {
+  margin-bottom: 0;
+}
+
+.cv-historia-fecho {
+  color: var(--amarelo);
+}
+
+/* ---------- Contatos ---------- */
+.cv-contatos {
+  position: relative;
+  padding: calc(77 * var(--u)) calc(147 * var(--u)) calc(150 * var(--u));
+}
+
+.cv-contatos ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(42 * var(--u));
+}
+
+.cv-contatos li {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(23 * var(--u));
+  font-size: calc(61 * var(--u));
+  letter-spacing: 0.04em;
+}
+
+.cv-contatos li.cv-contato-menor {
+  font-size: calc(52 * var(--u));
+  line-height: calc(88 * var(--u));
+}
+
+.cv-contatos a {
+  color: var(--branco);
+  text-decoration: underline;
+  text-decoration-thickness: max(1px, calc(2 * var(--u)));
+  text-underline-offset: calc(8 * var(--u));
+  max-width: calc(860 * var(--u));
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cv-ic {
+  flex-shrink: 0;
+  width: calc(87 * var(--u));
+  height: calc(87 * var(--u));
+}
+
+.cv-ic-email {
+  height: calc(69 * var(--u));
+}
+
+.cv-ic-local {
+  width: calc(63 * var(--u));
+  height: calc(98 * var(--u));
+  margin: 0 calc(12 * var(--u));
+}
+
+.cv-qr {
+  position: absolute;
+  right: calc(80 * var(--u));
+  top: calc(566 * var(--u));
+  width: calc(252 * var(--u));
+  height: calc(252 * var(--u));
+  background: #fff;
+}
+
+.cv-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 700px) {
+  .cv-capa-logo {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .cv-intro,
+  .cv-secao,
+  .cv-avisos {
+    width: auto;
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+  .cv-historia,
+  .cv-contatos {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .cv-desc,
+  .cv-compacta .cv-desc {
+    max-width: none;
+    font-size: calc(26 * var(--u));
+    line-height: 1.3;
+  }
+  .cv-secao,
+  .cv-compacta {
+    --fs: calc(33 * var(--u));
+    --linha: calc(66 * var(--u));
+  }
+  .cv-obs {
+    white-space: normal;
+  }
+  /* nomes que quebram em duas linhas não encostam no item de baixo */
+  .cv-item:not(.cv-item-desc) .cv-linha {
+    padding-block: 3px;
+  }
+  .cv-avisos ul,
+  .cv-historia p {
+    font-size: calc(32 * var(--u));
+    line-height: 1.6;
+  }
+  .cv-historia p {
+    margin-bottom: 1.2em;
+  }
+  .cv-topo {
+    padding: 0 10px 0 16px;
+  }
+  .cv-topo-marca {
+    font-size: 17px;
+  }
+  .cv-topo-nav {
+    display: none;
+  }
+  .cv-topo-botao {
+    display: inline-flex;
+  }
+  .cv-topo-gaveta:not([hidden]) {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - 49px);
+    overflow-y: auto;
+    padding: 6px 0 12px;
+    background: #fff;
+    border-top: 1px solid #e6e7eb;
+    box-shadow: 0 12px 24px rgb(15 16 21 / 0.18);
+  }
+  .cv-topo-gaveta ul {
+    list-style: none;
+    margin: 0 0 4px;
+    padding: 0;
+  }
+  .cv-topo-gaveta a {
+    display: block;
+    padding: 11px 16px 11px 32px;
+    color: #3f4652;
+    font-size: 15px;
+    text-decoration: none;
+  }
+  .cv-topo-gaveta a.cv-gaveta-pagina {
+    padding-left: 16px;
+    color: #0f1015;
+    font-weight: 600;
+  }
+  .cv-topo-gaveta a:active {
+    background: #f1f2f4;
+  }
+  .cv-faixa {
+    grid-template-columns: repeat(2, 1fr);
+    gap: calc(24 * var(--u));
+    height: auto;
+    padding: calc(30 * var(--u));
+  }
+  /* Contatos em tamanho fixo e legível, com quebra nos @ e e-mails longos */
+  .cv-contatos {
+    padding-top: 32px;
+    padding-bottom: 48px;
+  }
+  .cv-contatos ul {
+    gap: 18px;
+  }
+  .cv-contatos li,
+  .cv-contatos li.cv-contato-menor {
+    gap: 12px;
+    font-size: clamp(15px, 4.4vw, 19px);
+    line-height: 1.45;
+    letter-spacing: 0.02em;
+  }
+  .cv-contatos a {
+    max-width: none;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .cv-ic {
+    width: 30px;
+    height: 30px;
+  }
+  .cv-ic-email {
+    height: 24px;
+  }
+  .cv-ic-local {
+    width: 22px;
+    height: 34px;
+    margin: 0 4px;
+  }
+  .cv-qr {
+    position: static;
+    width: 104px;
+    height: 104px;
+    margin: 28px 0 0 auto;
+  }
+  .cv-historia p {
+    text-align: left;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--amarelo);
+  outline-offset: 3px;
+}
+
+@media (max-width: 360px) {
+  .cv-topo-marca {
+    font-size: 15px;
+  }
+}
